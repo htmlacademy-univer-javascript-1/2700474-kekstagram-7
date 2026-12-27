@@ -33,4 +33,9 @@ const initScale = () => {
   biggerButtonElement.addEventListener('click', onBiggerButtonClick);
 };
 
-export { initScale, resetScale };
+const destroyScale = () => {
+  smallerButtonElement.removeEventListener('click', onSmallerButtonClick);
+  biggerButtonElement.removeEventListener('click', onBiggerButtonClick);
+};
+
+export { initScale, resetScale, destroyScale };

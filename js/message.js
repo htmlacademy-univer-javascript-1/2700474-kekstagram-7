@@ -4,24 +4,24 @@ const successTemplateElement = document.querySelector('#success').content.queryS
 const errorTemplateElement = document.querySelector('#error').content.querySelector('.error');
 
 const showAlert = (message) => {
-  const alertContainer = document.createElement('div');
-  alertContainer.classList.add('data-error');
-  alertContainer.style.zIndex = '100';
-  alertContainer.style.position = 'fixed';
-  alertContainer.style.left = '0';
-  alertContainer.style.top = '0';
-  alertContainer.style.right = '0';
-  alertContainer.style.padding = '12px 10px';
-  alertContainer.style.fontSize = '18px';
-  alertContainer.style.textAlign = 'center';
-  alertContainer.style.backgroundColor = '#e94e4e';
-  alertContainer.style.color = '#ffffff';
-  alertContainer.textContent = message;
+  const alertContainerElement = document.createElement('div');
+  alertContainerElement.classList.add('data-error');
+  alertContainerElement.style.zIndex = '100';
+  alertContainerElement.style.position = 'fixed';
+  alertContainerElement.style.left = '0';
+  alertContainerElement.style.top = '0';
+  alertContainerElement.style.right = '0';
+  alertContainerElement.style.padding = '12px 10px';
+  alertContainerElement.style.fontSize = '18px';
+  alertContainerElement.style.textAlign = 'center';
+  alertContainerElement.style.backgroundColor = '#e94e4e';
+  alertContainerElement.style.color = '#ffffff';
+  alertContainerElement.textContent = message;
 
-  document.body.append(alertContainer);
+  document.body.append(alertContainerElement);
 
   setTimeout(() => {
-    alertContainer.remove();
+    alertContainerElement.remove();
   }, ALERT_SHOW_TIME);
 };
 
@@ -44,12 +44,18 @@ const showMessage = (templateElement, buttonSelector) => {
     }
   };
 
+  const onCloseButtonClick = () => {
+    closeMessage();
+  };
+
   function closeMessage() {
     messageElement.remove();
+    closeButtonElement.removeEventListener('click', onCloseButtonClick);
+    messageElement.removeEventListener('click', onOverlayClick);
     document.removeEventListener('keydown', onDocumentKeydown, true);
   }
 
-  closeButtonElement.addEventListener('click', closeMessage);
+  closeButtonElement.addEventListener('click', onCloseButtonClick);
   messageElement.addEventListener('click', onOverlayClick);
   document.addEventListener('keydown', onDocumentKeydown, true);
 

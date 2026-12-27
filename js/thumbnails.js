@@ -1,40 +1,37 @@
 import { openBigPicture } from './big-picture.js';
 
-const picturesContainer = document.querySelector('.pictures');
+const thumbnailTemplateElement = document
+  .querySelector('#picture')
+  .content.querySelector('.picture');
+const picturesContainerElement = document.querySelector('.pictures');
 
-const pictureTemplate = document.querySelector('#picture')
-  .content
-  .querySelector('.picture');
+const createThumbnailElement = (photo) => {
+  const thumbnailElement = thumbnailTemplateElement.cloneNode(true);
+  const imageElement = thumbnailElement.querySelector('.picture__img');
 
-const createThumbnail = (picture) => {
-  const { url, description, likes, comments } = picture;
-  const thumbnail = pictureTemplate.cloneNode(true);
+  imageElement.src = photo.url;
+  imageElement.alt = photo.description;
+  thumbnailElement.querySelector('.picture__likes').textContent = photo.likes;
+  thumbnailElement.querySelector('.picture__comments').textContent = photo.comments.length;
 
-  const image = thumbnail.querySelector('.picture__img');
-  image.src = url;
-  image.alt = description;
-
-  thumbnail.querySelector('.picture__likes').textContent = likes;
-  thumbnail.querySelector('.picture__comments').textContent = comments.length;
-
-  thumbnail.addEventListener('click', (evt) => {
+  thumbnailElement.addEventListener('click', (evt) => {
     evt.preventDefault();
-    openBigPicture(picture);
+    openBigPicture(photo);
   });
 
-  return thumbnail;
+  return thumbnailElement;
 };
 
 const renderThumbnails = (pictures) => {
   const fragment = document.createDocumentFragment();
-  picturesContainer.querySelectorAll('.picture').forEach((element) => element.remove());
+  picturesContainerElement.querySelectorAll('.picture').forEach((element) => element.remove());
 
   pictures.forEach((picture) => {
-    const thumbnail = createThumbnail(picture);
-    fragment.append(thumbnail);
+    const thumbnailElement = createThumbnailElement(picture);
+    fragment.append(thumbnailElement);
   });
 
-  picturesContainer.append(fragment);
+  picturesContainerElement.append(fragment);
 };
 
 export { renderThumbnails };
