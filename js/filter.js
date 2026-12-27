@@ -7,8 +7,10 @@ const Filter = {
 };
 
 const filterElement = document.querySelector('.img-filters');
+let activeButtonElement = filterElement.querySelector('.img-filters__button--active');
 let currentFilter = Filter.DEFAULT;
 let pictures = [];
+let discussedPictures = [];
 
 const sortRandomly = () => Math.random() - 0.5;
 
@@ -20,9 +22,9 @@ const getFilteredPictures = () => {
     case Filter.RANDOM:
       return [...pictures].sort(sortRandomly).slice(0, PICTURES_COUNT);
     case Filter.DISCUSSED:
-      return [...pictures].sort(sortByComments);
+      return discussedPictures;
     default:
-      return [...pictures];
+      return pictures;
   }
 };
 
@@ -32,16 +34,15 @@ const setOnFilterClick = (callback) => {
       return;
     }
 
-    const clickedButton = evt.target;
-    if (clickedButton.id === currentFilter) {
+    const clickedButtonElement = evt.target;
+    if (clickedButtonElement.id === currentFilter) {
       return;
     }
 
-    filterElement
-      .querySelector('.img-filters__button--active')
-      .classList.remove('img-filters__button--active');
-    clickedButton.classList.add('img-filters__button--active');
-    currentFilter = clickedButton.id;
+    activeButtonElement.classList.remove('img-filters__button--active');
+    clickedButtonElement.classList.add('img-filters__button--active');
+    activeButtonElement = clickedButtonElement;
+    currentFilter = clickedButtonElement.id;
 
     callback(getFilteredPictures());
   });
@@ -50,6 +51,7 @@ const setOnFilterClick = (callback) => {
 const initFilter = (loadedPictures, callback) => {
   filterElement.classList.remove('img-filters--inactive');
   pictures = [...loadedPictures];
+  discussedPictures = [...loadedPictures].sort(sortByComments);
   setOnFilterClick(callback);
 };
 

@@ -123,4 +123,11 @@ const initEffects = () => {
   sliderElement.noUiSlider.on('update', onSliderUpdate);
 };
 
-export { initEffects, resetEffects };
+const destroyEffects = () => {
+  effectsElement.removeEventListener('change', onEffectsChange);
+  if (sliderElement.noUiSlider) {
+    sliderElement.noUiSlider.destroy();
+  }
+};
+
+export { initEffects, resetEffects, destroyEffects };

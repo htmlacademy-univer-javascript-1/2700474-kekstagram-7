@@ -1,5 +1,5 @@
-import { resetScale } from './scale.js';
-import { resetEffects } from './effect.js';
+import { initScale, resetScale, destroyScale } from './scale.js';
+import { initEffects, resetEffects, destroyEffects } from './effect.js';
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage } from './message.js';
 
@@ -39,7 +39,7 @@ const pristine = new Pristine(imgUploadFormElement, {
 const normalizeTags = (tagString) => tagString
   .trim()
   .split(/\s+/)
-  .filter((tag) => Boolean(tag.length));
+  .filter((tag) => tag.length);
 
 const hasValidTags = (value) => normalizeTags(value).every((tag) => VALID_HASHTAG_REGEX.test(tag));
 const hasValidCount = (value) => normalizeTags(value).length <= MAX_HASHTAG_COUNT;
@@ -73,44 +73,10 @@ const onDocumentKeydown = (evt) => {
   }
 };
 
-function closeImgUploadModal() {
-  imgUploadOverlayElement.classList.add('hidden');
-  document.body.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
-
-  imgUploadFormElement.reset();
-  pristine.reset();
-  resetScale();
-  resetEffects();
-  imgUploadInputElement.value = '';
-}
-
-const openImgUploadModal = () => {
-  imgUploadOverlayElement.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-};
-
 const onInputKeydown = (evt) => {
   if (evt.key === 'Escape') {
     evt.stopPropagation();
   }
-};
-
-const onFileInputChange = () => {
-  const file = imgUploadInputElement.files[0];
-  const fileName = file.name.toLowerCase();
-  const matches = FILE_TYPES.some((it) => fileName.endsWith(it));
-
-  if (matches) {
-    const url = URL.createObjectURL(file);
-    photoPreviewElement.src = url;
-    effectsPreviewsElements.forEach((preview) => {
-      preview.style.backgroundImage = `url(${url})`;
-    });
-  }
-
-  openImgUploadModal();
 };
 
 const onCancelButtonClick = () => closeImgUploadModal();
@@ -135,12 +101,57 @@ const onFormSubmit = (evt) => {
     .finally(unblockSubmitButton);
 };
 
-const initUploadForm = () => {
-  imgUploadInputElement.addEventListener('change', onFileInputChange);
+function closeImgUploadModal() {
+  imgUploadOverlayElement.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+
+  document.removeEventListener('keydown', onDocumentKeydown);
+  cancelButtonElement.removeEventListener('click', onCancelButtonClick);
+  hashtagInputElement.removeEventListener('keydown', onInputKeydown);
+  commentInputElement.removeEventListener('keydown', onInputKeydown);
+  imgUploadFormElement.removeEventListener('submit', onFormSubmit);
+
+  imgUploadFormElement.reset();
+  pristine.reset();
+  resetScale();
+  destroyScale();
+  resetEffects();
+  destroyEffects();
+  imgUploadInputElement.value = '';
+}
+
+const openImgUploadModal = () => {
+  imgUploadOverlayElement.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+
+  initScale();
+  initEffects();
+
+  document.addEventListener('keydown', onDocumentKeydown);
   cancelButtonElement.addEventListener('click', onCancelButtonClick);
   hashtagInputElement.addEventListener('keydown', onInputKeydown);
   commentInputElement.addEventListener('keydown', onInputKeydown);
   imgUploadFormElement.addEventListener('submit', onFormSubmit);
+};
+
+const onFileInputChange = () => {
+  const file = imgUploadInputElement.files[0];
+  const fileName = file.name.toLowerCase();
+  const matches = FILE_TYPES.some((fileType) => fileName.endsWith(fileType));
+
+  if (matches) {
+    const url = URL.createObjectURL(file);
+    photoPreviewElement.src = url;
+    effectsPreviewsElements.forEach((previewElement) => {
+      previewElement.style.backgroundImage = `url(${url})`;
+    });
+  }
+
+  openImgUploadModal();
+};
+
+const initUploadForm = () => {
+  imgUploadInputElement.addEventListener('change', onFileInputChange);
 };
 
 export { initUploadForm };

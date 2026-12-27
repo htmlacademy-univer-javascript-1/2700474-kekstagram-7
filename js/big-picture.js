@@ -15,41 +15,40 @@ let commentsShown = 0;
 let currentComments = [];
 
 const createCommentElement = ({ avatar, name, message }) => {
-  const commentItem = document.createElement('li');
-  commentItem.classList.add('social__comment');
+  const commentItemElement = document.createElement('li');
+  commentItemElement.classList.add('social__comment');
 
-  const commentImg = document.createElement('img');
-  commentImg.classList.add('social__picture');
-  commentImg.src = avatar;
-  commentImg.alt = name;
-  commentImg.width = 35;
-  commentImg.height = 35;
+  const commentImgElement = document.createElement('img');
+  commentImgElement.classList.add('social__picture');
+  commentImgElement.src = avatar;
+  commentImgElement.alt = name;
+  commentImgElement.width = 35;
+  commentImgElement.height = 35;
 
-  const commentText = document.createElement('p');
-  commentText.classList.add('social__text');
-  commentText.textContent = message;
+  const commentTextElement = document.createElement('p');
+  commentTextElement.classList.add('social__text');
+  commentTextElement.textContent = message;
 
-  commentItem.append(commentImg, commentText);
-  return commentItem;
+  commentItemElement.append(commentImgElement, commentTextElement);
+  return commentItemElement;
 };
 
 const renderComments = () => {
-  commentsShown += COMMENTS_PER_PORTION;
+  const nextCommentsShown = Math.min(commentsShown + COMMENTS_PER_PORTION, currentComments.length);
 
-  if (commentsShown >= currentComments.length) {
+  if (nextCommentsShown >= currentComments.length) {
     commentsLoaderElement.classList.add('hidden');
-    commentsShown = currentComments.length;
   } else {
     commentsLoaderElement.classList.remove('hidden');
   }
 
   const fragment = document.createDocumentFragment();
-  for (let i = 0; i < commentsShown; i++) {
-    const comment = createCommentElement(currentComments[i]);
-    fragment.append(comment);
+  for (let i = commentsShown; i < nextCommentsShown; i++) {
+    const commentElement = createCommentElement(currentComments[i]);
+    fragment.append(commentElement);
   }
 
-  socialCommentsElement.innerHTML = '';
+  commentsShown = nextCommentsShown;
   socialCommentsElement.append(fragment);
   commentShownCountElement.textContent = commentsShown;
   commentTotalCountElement.textContent = currentComments.length;
@@ -70,12 +69,14 @@ function closeBigPicture() {
   bigPictureElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
+  closeButtonElement.removeEventListener('click', onCloseButtonClick);
+  commentsLoaderElement.removeEventListener('click', onCommentsLoaderClick);
   commentsShown = 0;
 }
 
-const onCloseButtonClick = () => {
+function onCloseButtonClick() {
   closeBigPicture();
-};
+}
 
 const openBigPicture = (photoData) => {
   bigPictureElement.classList.remove('hidden');
@@ -88,14 +89,14 @@ const openBigPicture = (photoData) => {
 
   commentCountBlockElement.classList.remove('hidden');
 
+  socialCommentsElement.innerHTML = '';
   currentComments = photoData.comments;
   commentsShown = 0;
   renderComments();
 
   document.addEventListener('keydown', onDocumentKeydown);
+  closeButtonElement.addEventListener('click', onCloseButtonClick);
+  commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
 };
-
-closeButtonElement.addEventListener('click', onCloseButtonClick);
-commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
 
 export { openBigPicture };
